@@ -1,18 +1,25 @@
 
+import os
 import requests
+import streamlit as st
 
-BASE_URL = "http://127.0.0.1:8000"
+# Use the online Render backend when deployed.
+# Use localhost when running the app on your computer.
+try:
+    BASE_URL = st.secrets["API_BASE_URL"].rstrip("/")
+except Exception:
+    BASE_URL = os.getenv(
+        "API_BASE_URL",
+        "http://127.0.0.1:8000"
+    ).rstrip("/")
 
 
 def get_all_jobs():
-
     response = requests.get(
         f"{BASE_URL}/jobs",
-        timeout=10
+        timeout=30
     )
-
     response.raise_for_status()
-
     return response.json()
 
 
@@ -23,7 +30,6 @@ def get_recommendations(
     experience_level="Beginner",
     preferred_job_type="Any"
 ):
-
     data = {
         "name": name,
         "skills": skills,
@@ -35,21 +41,16 @@ def get_recommendations(
     response = requests.post(
         f"{BASE_URL}/recommend",
         json=data,
-        timeout=30
+        timeout=60
     )
-
     response.raise_for_status()
-
     return response.json()
 
 
 def get_candidate_history(candidate_id):
-
     response = requests.get(
         f"{BASE_URL}/recommendations/{candidate_id}",
-        timeout=10
+        timeout=30
     )
-
     response.raise_for_status()
-
     return response.json()
