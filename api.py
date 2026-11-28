@@ -1,7 +1,6 @@
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import Optional
 
 from database import (
     create_tables,
@@ -11,9 +10,7 @@ from database import (
     get_candidate
 )
 
-# Automatically load sample jobs into the database
-import load_jobs
-
+from load_jobs import load_jobs
 from recommender import recommend_jobs
 
 
@@ -27,7 +24,11 @@ app = FastAPI(
 # Create database tables
 create_tables()
 
+# Load sample jobs automatically when the API starts
+load_jobs()
 
+
+# Request model
 class RecommendationRequest(BaseModel):
     name: str
     skills: list[str]
@@ -36,6 +37,7 @@ class RecommendationRequest(BaseModel):
     preferred_job_type: str = "Any"
 
 
+# Home endpoint
 @app.get("/")
 def home():
     return {
@@ -43,6 +45,7 @@ def home():
     }
 
 
+# Health check
 @app.get("/health")
 def health_check():
     return {
@@ -50,12 +53,14 @@ def health_check():
     }
 
 
+# Get all available jobs
 @app.get("/jobs")
 def list_jobs():
     jobs = get_jobs()
     return jobs
 
 
+# Get job recommendations
 @app.post("/recommend")
 def get_recommendations(request: RecommendationRequest):
 
@@ -109,6 +114,7 @@ def get_recommendations(request: RecommendationRequest):
     }
 
 
+# Get candidate recommendation history
 @app.get("/recommendations/{candidate_id}")
 def candidate_history(candidate_id: int):
 
