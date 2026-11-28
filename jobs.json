@@ -1,0 +1,93 @@
+
+[
+  {
+    "title": "Python Developer Intern",
+    "company": "TechNova",
+    "location": "Mumbai",
+    "required_skills": ["Python", "SQL", "Git"],
+    "description": "Build and maintain Python applications with the development team.",
+    "job_type": "Internship",
+    "experience_level": "Beginner"
+  },
+  {
+    "title": "Frontend Developer Intern",
+    "company": "WebWorks",
+    "location": "Remote",
+    "required_skills": ["HTML", "CSS", "JavaScript"],
+    "description": "Create responsive web pages and improve user interfaces.",
+    "job_type": "Internship",
+    "experience_level": "Beginner"
+  },
+  {
+    "title": "Data Analyst Intern",
+    "company": "DataBridge",
+    "location": "Pune",
+    "required_skills": ["Python", "SQL", "Excel", "Pandas"],
+    "description": "Analyze datasets and prepare reports.",
+    "job_type": "Internship",
+    "experience_level": "Beginner"
+  },
+  {
+    "title": "Machine Learning Intern",
+    "company": "AI Labs",
+    "location": "Remote",
+    "required_skills": ["Python", "Machine Learning", "Pandas", "NumPy"],
+    "description": "Assist with machine learning experiments.",
+    "job_type": "Internship",
+    "experience_level": "Intermediate"
+  },
+  {
+    "title": "Java Developer Intern",
+    "company": "CodeCraft",
+    "location": "Mumbai",
+    "required_skills": ["Java", "OOP", "SQL"],
+    "description": "Develop and test Java applications.",
+    "job_type": "Internship",
+    "experience_level": "Beginner"
+  },
+  {
+    "title": "Backend Developer Intern",
+    "company": "CloudByte",
+    "location": "Bangalore",
+    "required_skills": ["Python", "FastAPI", "SQL", "Git"],
+    "description": "Build APIs and work with databases.",
+    "job_type": "Internship",
+    "experience_level": "Beginner"
+  },
+  {
+    "title": "Web Developer",
+    "company": "Pixel Studio",
+    "location": "Remote",
+    "required_skills": ["HTML", "CSS", "JavaScript", "React"],
+    "description": "Build and maintain modern web applications.",
+    "job_type": "Full-time",
+    "experience_level": "Intermediate"
+  },
+  {
+    "title": "Junior Python Developer",
+    "company": "NorthStar Apps",
+    "location": "Pune",
+    "required_skills": ["Python", "OOP", "Git", "SQL"],
+    "description": "Develop backend features and automated tests.",
+    "job_type": "Full-time",
+    "experience_level": "Beginner"
+  },
+  {
+    "title": "UI Developer Intern",
+    "company": "BrightPixel",
+    "location": "Mumbai",
+    "required_skills": ["HTML", "CSS", "JavaScript", "React"],
+    "description": "Develop responsive user interface components.",
+    "job_type": "Internship",
+    "experience_level": "Intermediate"
+  },
+  {
+    "title": "QA Automation Intern",
+    "company": "QualityLoop",
+    "location": "Remote",
+    "required_skills": ["Python", "Git", "OOP"],
+    "description": "Support software testing and automation.",
+    "job_type": "Internship",
+    "experience_level": "Beginner"
+  }
+]
