@@ -1,31 +1,36 @@
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
-from typing import List
+from pydantic import BaseModel
+from typing import Optional
 
 from database import (
     create_tables,
     save_candidate,
     get_jobs,
-    get_recommendations,
     save_recommendation,
     get_candidate
 )
+
+# Automatically load sample jobs into the database
+import load_jobs
 
 from recommender import recommend_jobs
 
 
 app = FastAPI(
-    title="AI Job Recommendation System",
+    title="AI Job Recommendation API",
+    description="API for recommending jobs based on candidate skills and preferences",
     version="1.0.0"
 )
 
+
+# Create database tables
 create_tables()
 
 
-class CandidateInput(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    skills: List[str] = Field(min_length=1)
+class RecommendationRequest(BaseModel):
+    name: str
+    skills: list[str]
     preferred_location: str = "Any"
     experience_level: str = "Beginner"
     preferred_job_type: str = "Any"
@@ -34,110 +39,85 @@ class CandidateInput(BaseModel):
 @app.get("/")
 def home():
     return {
-        "message": "AI Job Recommendation API is running"
+        "message": "AI Job Recommendation API is running!"
     }
 
 
 @app.get("/health")
-def health():
-    return {"status": "ok"}
+def health_check():
+    return {
+        "status": "healthy"
+    }
 
 
 @app.get("/jobs")
-def all_jobs():
-
+def list_jobs():
     jobs = get_jobs()
-
-    return [
-        {
-            "job_id": job[0],
-            "title": job[1],
-            "company": job[2],
-            "location": job[3],
-            "required_skills": job[4].split(", ") if job[4] else [],
-            "description": job[5],
-            "job_type": job[6],
-            "experience_level": job[7]
-        }
-        for job in jobs
-    ]
+    return jobs
 
 
 @app.post("/recommend")
-def get_job_recommendations(candidate: CandidateInput):
+def get_recommendations(request: RecommendationRequest):
 
-    name = candidate.name.strip()
-
-    if not name:
+    if not request.name.strip():
         raise HTTPException(
             status_code=400,
-            detail="Please enter your name."
+            detail="Candidate name cannot be empty"
         )
 
-    clean_skills = [
-        skill.strip()
-        for skill in candidate.skills
-        if skill.strip()
-    ]
-
-    if not clean_skills:
+    if not request.skills:
         raise HTTPException(
             status_code=400,
-            detail="Please select at least one skill."
+            detail="Please provide at least one skill"
+        )
+
+    jobs = get_jobs()
+
+    if not jobs:
+        raise HTTPException(
+            status_code=404,
+            detail="No jobs available in the database"
         )
 
     candidate_id = save_candidate(
-        name,
-        clean_skills,
-        candidate.preferred_location,
-        candidate.experience_level,
-        candidate.preferred_job_type
+        request.name,
+        request.skills,
+        request.preferred_location,
+        request.experience_level,
+        request.preferred_job_type
     )
 
-    results = recommend_jobs(
-        clean_skills,
-        candidate.preferred_location,
-        candidate.experience_level,
-        candidate.preferred_job_type
+    recommendations = recommend_jobs(
+        request.skills,
+        jobs,
+        request.preferred_location,
+        request.experience_level,
+        request.preferred_job_type
     )
 
-    for job in results:
-
+    for job in recommendations:
         save_recommendation(
             candidate_id,
-            job["job_id"],
-            job["skill_match_percentage"],
+            job["id"],
             job["overall_score"]
         )
 
     return {
         "candidate_id": candidate_id,
-        "candidate_name": name,
-        "total_recommendations": len(results),
-        "recommendations": results
+        "candidate_name": request.name,
+        "recommendations": recommendations
     }
 
 
 @app.get("/recommendations/{candidate_id}")
-def recommendation_history(candidate_id: int):
+def candidate_history(candidate_id: int):
 
     candidate = get_candidate(candidate_id)
 
     if not candidate:
         raise HTTPException(
             status_code=404,
-            detail="Candidate not found."
+            detail="Candidate not found"
         )
 
-    history = get_recommendations(candidate_id)
-
-    return [
-        {
-            "title": row[0],
-            "company": row[1],
-            "location": row[2],
-            "skill_match_percentage": row[3],
-            "overall_score": row[4]
-        }
-        for row in history
-    ]
+    return candidate
