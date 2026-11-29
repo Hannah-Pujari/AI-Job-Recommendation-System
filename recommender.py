@@ -1,25 +1,22 @@
 
 from database import get_jobs
 
-LEVELS = {
-    "Beginner": 1,
-    "Intermediate": 2,
-    "Advanced": 3
-}
-
 
 def calculate_experience_score(candidate_level, job_level):
-    difference = abs(
-        LEVELS.get(candidate_level, 1) -
-        LEVELS.get(job_level, 1)
-    )
 
-    if difference == 0:
+    levels = {
+        "Beginner": 1,
+        "Intermediate": 2,
+        "Advanced": 3
+    }
+
+    candidate_score = levels.get(candidate_level, 1)
+    job_score = levels.get(job_level, 1)
+
+    if candidate_score >= job_score:
         return 100
-    elif difference == 1:
-        return 60
-    else:
-        return 25
+
+    return max(0, 100 - (job_score - candidate_score) * 30)
 
 
 def recommend_jobs(
@@ -28,6 +25,7 @@ def recommend_jobs(
     experience_level="Beginner",
     preferred_job_type="Any"
 ):
+
     stored_jobs = get_jobs()
     recommendations = []
 
@@ -64,8 +62,7 @@ def recommend_jobs(
 
         if required_skills:
             skill_score = (
-                len(matching_skills) /
-                len(required_skills)
+                len(matching_skills) / len(required_skills)
             ) * 100
         else:
             skill_score = 0
@@ -108,6 +105,7 @@ def recommend_jobs(
         )
 
         recommendations.append({
+            "id": job_id,
             "job_id": job_id,
             "title": title,
             "company": company,

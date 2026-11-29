@@ -21,14 +21,12 @@ app = FastAPI(
 )
 
 
-# Create database tables
+# Create database tables and load jobs
 create_tables()
-
-# Load sample jobs automatically when the API starts
 load_jobs()
 
 
-# Request model
+# Recommendation request model
 class RecommendationRequest(BaseModel):
     name: str
     skills: list[str]
@@ -56,11 +54,10 @@ def health_check():
 # Get all available jobs
 @app.get("/jobs")
 def list_jobs():
-    jobs = get_jobs()
-    return jobs
+    return get_jobs()
 
 
-# Get job recommendations
+# Generate job recommendations
 @app.post("/recommend")
 def get_recommendations(request: RecommendationRequest):
 
@@ -94,7 +91,6 @@ def get_recommendations(request: RecommendationRequest):
 
     recommendations = recommend_jobs(
         request.skills,
-        jobs,
         request.preferred_location,
         request.experience_level,
         request.preferred_job_type
@@ -110,6 +106,7 @@ def get_recommendations(request: RecommendationRequest):
     return {
         "candidate_id": candidate_id,
         "candidate_name": request.name,
+        "total_recommendations": len(recommendations),
         "recommendations": recommendations
     }
 
